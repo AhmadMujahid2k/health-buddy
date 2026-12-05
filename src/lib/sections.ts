@@ -18,6 +18,7 @@ export const SECTIONS = [
   { key: "chart_calories", label: "Calories in vs out chart", block: "chart_calories" },
   { key: "chart_protein", label: "Protein chart", block: "chart_protein" },
   { key: "chart_steps", label: "Steps chart", block: "chart_steps" },
+  { key: "foods", label: "Food counter", block: "foods" },
   { key: "recent", label: "Recent days", block: "recent" },
   { key: "weekly", label: "Weekly summary", block: "weekly" },
 ] as const;

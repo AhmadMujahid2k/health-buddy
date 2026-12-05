@@ -71,6 +71,24 @@ export function foodTotalsByDate(): Map<string, { kcal: number; protein: number 
   return new Map(rows.map((r) => [r.date, { kcal: r.kcal, protein: r.protein }]));
 }
 
+export type FoodCount = { name: string; times: number; kcal: number };
+
+/**
+ * How often each food was eaten between two dates (inclusive), most eaten first. A food from the library counts
+ * under its library name; anything else under the name it was logged with. Bulk-imported placeholder rows
+ * ("Breakfast (imported)") are left out, since they aren't real foods.
+ */
+export function foodCounts(from: string, to: string): FoodCount[] {
+  return db()
+    .prepare(
+      `SELECT COALESCE(f.name, i.name) name, COUNT(*) times, ROUND(SUM(i.kcal)) kcal
+       FROM entry_items i JOIN entries e ON e.id = i.entry_id LEFT JOIN foods f ON f.id = i.food_id
+       WHERE e.date BETWEEN ? AND ? AND i.name NOT LIKE '%(imported)'
+       GROUP BY COALESCE(f.name, i.name) ORDER BY times DESC, kcal DESC, name`,
+    )
+    .all(from, to) as FoodCount[];
+}
+
 export function getStats(until = today()) {
   const p = getProfile();
   const days = getDays();

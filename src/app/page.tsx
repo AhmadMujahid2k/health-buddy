@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { getEvents, getStats } from "@/lib/queries";
-import { activeMilestone, ageOn, bmi, bmiCategory, daysBetween, fmt, fmtKm, goalStatus, nextMilestone, today } from "@/lib/calc";
+import { foodCounts, getEvents, getStats } from "@/lib/queries";
+import { activeMilestone, addDays, ageOn, bmi, bmiCategory, daysBetween, fmt, fmtKm, goalStatus, nextMilestone, today } from "@/lib/calc";
 import type { DayStats } from "@/lib/types";
 import { Charts } from "@/components/Charts";
 import { InsightsTicker } from "@/components/InsightsTicker";
@@ -19,6 +19,7 @@ import { clock, hhmm } from "@/lib/prayer";
 import { RealBurnCard } from "@/components/RealBurnCard";
 import { DayList } from "@/components/DayList";
 import { WeeklyTable } from "@/components/WeeklyTable";
+import { FoodCounter } from "@/components/FoodCounter";
 import { weekly } from "@/lib/weekly";
 import { BodyProgress } from "@/components/BodyProgress";
 import { Bar, CalorieRing, KpiCard, PageHeader, Stat } from "@/components/ui";
@@ -265,6 +266,16 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
     chart_calories: show("chart_calories") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_calories" />,
     chart_protein: show("chart_protein") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_protein" />,
     chart_steps: show("chart_steps") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_steps" />,
+    // "This week" is the journey week, the same weeks as the Weekly summary (week 1 starts on the start date)
+    foods: show("foods") && (
+      <FoodCounter
+        data={{
+          all: foodCounts(p.start_date, t),
+          month: foodCounts(t.slice(0, 8) + "01", t),
+          week: foodCounts(addDays(p.start_date, Math.floor((todayS.dayNo - 1) / 7) * 7), t),
+        }}
+      />
+    ),
     recent: show("recent") && (
       <section className="card">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
