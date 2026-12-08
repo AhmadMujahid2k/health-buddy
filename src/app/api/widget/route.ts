@@ -6,7 +6,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /**
  * Today at a glance, for phone widgets: calories eaten and left, protein, steps, latest weight and the current
- * milestone, plus today's meals and the last 7 days for the large widget. Read-only. The Drive sync script saves this after every log so a widget can read it from anywhere.
+ * milestone (and the next goal not yet reached), plus today's meals and the last 7 days for the large widget. Read-only. The Drive sync script saves this after every log so a widget can read it from anywhere.
  */
 export async function GET() {
   await connection(); // always live: today's numbers change with every log
@@ -24,6 +24,9 @@ export async function GET() {
   for (const e of getEntries(t)) meals[e.meal] = (meals[e.meal] ?? 0) + e.items.reduce((a, i) => a + i.kcal, 0);
   for (const k in meals) meals[k] = Math.round(meals[k]);
 
+  // the goal still to reach: the current milestone, or the one after it once the current one is already hit
+  const chase = p.milestones.find((x) => x.date >= t && x.weight < weight);
+
   // the last 7 finished days
   const past = stats.filter((s) => s.date < t);
   const week = past.filter((s) => s.logged).slice(-7);
@@ -36,9 +39,7 @@ export async function GET() {
     steps: { count: day?.steps ?? null, target: p.step_target },
     burn: day ? Math.round(day.totalBurn) : null,
     meals,
-    week: week.map((s) => ({ date: s.date, kcal: Math.round(s.intake) })),
-    deficitAvg7: week.length ? Math.round(week.reduce((a, s) => a + s.deficit, 0) / week.length) : null,
-    fatKg: round1(past.at(-1)?.fatKg ?? 0), // finished days only, like the dashboard
+    week: week.map((s) => ({ date: s.date, kcal: Math.round(s.intake), steps: s.steps })),
     weight: { kg: weight, date: last?.date ?? p.start_date, start: p.start_weight },
     goal: m && {
       label: m.label,
@@ -48,6 +49,12 @@ export async function GET() {
       kgLeft: round1(Math.max(0, weight - m.weight)),
       daysLeft: Math.max(0, daysBetween(t, m.date)),
       ahead: plan != null ? round1(plan - weight) : null,
+    },
+    nextGoal: chase && {
+      weight: chase.weight,
+      date: chase.date,
+      kgLeft: round1(weight - chase.weight),
+      daysLeft: Math.max(0, daysBetween(t, chase.date)),
     },
   });
 }
