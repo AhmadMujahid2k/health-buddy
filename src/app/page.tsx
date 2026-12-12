@@ -78,11 +78,25 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
     ? planEvents(getEvents(), stats, t, current).find((e) => e.daysLeft >= 0 && (e.daysLeft <= 30 || e.bank?.today))
     : undefined;
 
+  // the plan line is split per milestone (goal 1, goal 2, …) so each stretch gets its own colour; a milestone's
+  // own date also starts the next stretch, so the line stays joined
+  const ms = p.milestones;
+  const planKeys = (date: string, v: number | null) => {
+    const out: Record<string, number | null> = {};
+    if (v == null || !ms.length) return out;
+    let k = ms.findIndex((m) => date <= m.date);
+    if (k < 0) k = ms.length - 1;
+    out[`plan${k}`] = v;
+    if (ms[k].date === date && k + 1 < ms.length) out[`plan${k + 1}`] = v;
+    return out;
+  };
+
   // the weight chart shows every day; the others only the last 14, so they only get those
   const chartDays = stats.map((s) => ({
     date: new Date(s.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
     weight: s.weight,
     goal: s.goalPath != null ? Math.round(s.goalPath * 100) / 100 : null,
+    ...planKeys(s.date, s.goalPath != null ? Math.round(s.goalPath * 100) / 100 : null),
     intake: s.logged ? Math.round(s.intake) : null,
     burn: Math.round(s.totalBurn),
     protein: s.logged ? Math.round(s.protein) : null,
@@ -93,6 +107,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
     kcalTarget: p.kcal_target,
     proteinTarget: p.protein_target,
     stepTarget: p.step_target,
+    planLabels: ms.map((m) => `Plan to ${m.weight}`),
   };
   // a Record, so TypeScript insists every dashboard card is here
   const cards: Record<BlockKey, React.ReactNode> = {
