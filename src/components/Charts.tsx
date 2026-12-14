@@ -49,9 +49,16 @@ export function Charts({
   days: Day[]; kcalTarget: number; proteinTarget: number; stepTarget: number; planLabels?: string[];
   hidden?: string[]; only?: string;
 }) {
-  // only the goals whose stretch has started show a line (and a legend entry)
-  const plans = planLabels.map((name, k) => ({ name, key: `plan${k}` as const, color: PLAN_COLORS[k % PLAN_COLORS.length] }))
-    .filter((pl) => days.some((d) => d[pl.key] != null));
+  // only the goals whose stretch has started show a line (and a legend entry). The tooltip says "Goal 2";
+  // the legend adds what it is: "Goal 2 (Plan to 95)".
+  const plans = planLabels.map((label, k) => ({
+    name: `Goal ${k + 1}`, label, key: `plan${k}` as const, color: PLAN_COLORS[k % PLAN_COLORS.length],
+  })).filter((pl) => days.some((d) => d[pl.key] != null));
+  const planLegend = new Map(plans.map((pl) => [pl.name, `${pl.name} (${pl.label})`]));
+  const weightLegend = (
+    <Legend iconType="circle" iconSize={8} itemSorter="dataKey" wrapperStyle={{ fontSize: 12, color: "var(--muted)" }}
+      formatter={(value: string) => planLegend.get(value) ?? value} />
+  );
   const last14 = days.slice(-14);
   const weights = days.flatMap((d) => [d.weight, d.goal]).filter((v): v is number => v != null);
   const lo = Math.floor(Math.min(...weights) - 1);
@@ -64,7 +71,7 @@ export function Charts({
             <XAxis dataKey="date" {...axis} />
             <YAxis domain={[lo, hi]} {...axis} />
             <Tooltip {...tip} />
-            {legend}
+            {weightLegend}
             {plans.length ? plans.map((pl) => (
               <Line key={pl.key} isAnimationActive={false} name={pl.name} dataKey={pl.key} stroke={pl.color} strokeWidth={2}
                 strokeDasharray="6 5" dot={false} connectNulls={false} />
