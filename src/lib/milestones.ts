@@ -4,7 +4,7 @@ import { numIn, validDate } from "./validate";
 export type MilestoneInput = Omit<MilestoneRow, "id">;
 
 /**
- * Check a whole milestone list from a request: at most 3, each with a weight of 30–300 kg and its own date after
+ * Check a whole milestone list from a request: at most 8 (MAX_MILESTONES), each with a weight of 30–300 kg and its own date after
  * `startDate`. Returns the list sorted by date, or the reason it was rejected.
  */
 export function cleanMilestones(raw: unknown, startDate: string): MilestoneInput[] | string {

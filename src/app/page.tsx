@@ -277,7 +277,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         )}
       </section>
     ),
-    chart_weight: show("chart_weight") && <Charts {...chartProps} days={chartDays} only="chart_weight" />,
+    // the whole weight card opens the Goals page, with one chart per goal
+    chart_weight: show("chart_weight") && (
+      <Link href="/goals" className="block rounded-2xl transition hover:opacity-95" title="Open each goal's chart">
+        <Charts {...chartProps} days={chartDays} only="chart_weight" />
+      </Link>
+    ),
     chart_calories: show("chart_calories") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_calories" />,
     chart_protein: show("chart_protein") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_protein" />,
     chart_steps: show("chart_steps") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_steps" />,

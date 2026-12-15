@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS workout_sets (
 );
 CREATE INDEX IF NOT EXISTS workout_sets_date ON workout_sets(date);
 
--- weight milestones on the way to the final goal (up to 3), in date order
+-- weight milestones on the way to the final goal (up to 8), in date order
 CREATE TABLE IF NOT EXISTS milestones (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   label TEXT,

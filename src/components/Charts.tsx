@@ -13,8 +13,11 @@ type Day = {
 // Validated pair (dataviz validator, light + dark): series 1 blue, series 2 orange.
 const S1 = "var(--chart-1)";
 const S2 = "var(--chart-2)";
-/** One colour per goal's stretch of the plan line: goal 1 orange, goal 2 green, goal 3 violet. */
-const PLAN_COLORS = [S2, "var(--good)", "#8b5cf6"];
+/**
+ * One colour per goal's stretch of the plan line, in goal order: orange, green, violet, pink, cyan, amber, teal,
+ * crimson. Neighbouring goals always get clearly different hues; none of them is the weight line's blue.
+ */
+export const PLAN_COLORS = [S2, "var(--good)", "#8b5cf6", "#ec4899", "#06b6d4", "#eab308", "#14b8a6", "#e11d48"];
 const size = { responsive: true, style: { width: "100%", height: 240 } } as const;
 const axis = { stroke: "var(--muted)", fontSize: 11, tickLine: false, axisLine: false } as const;
 const grid = <CartesianGrid stroke="var(--line)" strokeDasharray="0" vertical={false} />;
@@ -65,7 +68,7 @@ export function Charts({
   const hi = Math.ceil(Math.max(...weights) + 0.5);
   const panels = [
     { key: "chart_weight", panel: (
-        <Panel title="Weight trend" sub="Morning weigh-ins vs your goal plan (kg)">
+        <Panel title="Weight trend" sub="Morning weigh-ins vs your goal plan (kg) · tap for each goal's own chart">
           <ComposedChart {...size} data={days} margin={{ left: -18, right: 8, top: 8 }}>
             {grid}
             <XAxis dataKey="date" {...axis} />

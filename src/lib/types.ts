@@ -8,7 +8,7 @@ export interface MilestoneRow {
   date: string;
 }
 
-export const MAX_MILESTONES = 3;
+export const MAX_MILESTONES = 8;
 
 export interface Profile {
   name: string | null;
@@ -42,7 +42,7 @@ export interface Profile {
   hidden_tabs: string | null;
   /** comma-separated dashboard card keys in the user's order (see BLOCKS in lib/sections.ts) */
   section_order: string | null;
-  /** up to 3 weight milestones, oldest date first (from the milestones table, attached by getProfile) */
+  /** up to 8 weight milestones, oldest date first (from the milestones table, attached by getProfile) */
   milestones: MilestoneRow[];
   /** first and last fast; null until set */
   ramadan_start: string | null;
