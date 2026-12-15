@@ -52,7 +52,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
   const kgLeft = m ? Math.max(0, current - m.weight) : null;
   const pace = daysLeft && kgLeft != null ? kgLeft / (daysLeft / 7) : null;
 
-  const weeks = weekly(p, stats);
+  const weeks = weekly(stats);
   const totalDeficit = todayS.cumDeficit;
 
   const goalTotal = m ? m.fromWeight - m.weight : 0;
@@ -202,7 +202,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
           </div>
           <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-card-2 p-3 text-center">
             <Stat label="Burned" value={fmt(todayS.totalBurn)} />
-            <Stat label="Deficit so far" value={todayS.logged ? fmt(todayS.deficit) : "–"} tone={todayS.deficit > 0 ? "good" : undefined} />
+            {/* the whole day's burn minus what's eaten so far (the live "Running balance" above uses the burn so far) */}
+            <Stat label="Day's deficit" value={todayS.logged ? fmt(todayS.deficit) : "–"} sub="if you eat nothing more" tone={todayS.deficit > 0 ? "good" : undefined} />
             <Stat label="Watch kcal counted" value={fmt(todayS.activeCounted)} sub={todayS.activeKcal ? `of ${fmt(todayS.activeKcal)} on watch` : undefined} />
           </div>
         </div>

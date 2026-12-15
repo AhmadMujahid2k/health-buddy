@@ -109,12 +109,12 @@ export function DayList({ profile: p, stats, limit }: { profile: Profile; stats:
                 </div>
                 <div className="text-right">
                   {s.logged && s.partial ? (
-                    // today: the running deficit so far (the same number as the dashboard's "Deficit so far")
+                    // today: the whole day's burn minus what's eaten so far (the dashboard's "Day's deficit")
                     <>
                       <div className={`font-bold ${s.deficit < 0 ? "text-bad" : "text-muted"}`}>
                         {s.deficit < 0 ? `+${fmt(-s.deficit)} surplus` : `${fmt(s.deficit)} kcal`}
                       </div>
-                      <div className="text-xs text-muted">running deficit so far</div>
+                      <div className="text-xs text-muted">if you eat nothing more</div>
                     </>
                   ) : s.logged ? (
                     <>

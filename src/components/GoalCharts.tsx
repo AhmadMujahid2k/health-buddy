@@ -55,8 +55,12 @@ export function GoalCharts({ goals }: { goals: GoalChart[] }) {
         const color = PLAN_COLORS[(g.n - 1) % PLAN_COLORS.length];
         const s = STATUS[g.status];
         const values = g.days.flatMap((d) => (d.weight != null ? [d.plan, d.weight] : [d.plan]));
-        const lo = Math.floor(Math.min(...values) - 0.5);
-        const hi = Math.ceil(Math.max(...values) + 0.5);
+        // even whole-kg steps (1, 2 or 5 kg) so the axis reads 96 · 98 · 100…, not 97 · 101 · 105
+        const span = Math.max(...values) - Math.min(...values) + 1;
+        const step = span > 16 ? 5 : span > 6 ? 2 : 1;
+        const lo = Math.floor((Math.min(...values) - 0.5) / step) * step;
+        const hi = Math.ceil((Math.max(...values) + 0.5) / step) * step;
+        const ticks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
         const data = g.days.map((d) => ({ ...d, label: day(d.date) }));
         return (
           <section key={g.n} className="card min-w-0 overflow-hidden">
@@ -91,7 +95,7 @@ export function GoalCharts({ goals }: { goals: GoalChart[] }) {
             <ComposedChart responsive style={{ width: "100%", height: 240 }} data={data} margin={{ left: -18, right: 8, top: 8 }}>
               <CartesianGrid stroke="var(--line)" vertical={false} />
               <XAxis dataKey="label" {...axis} minTickGap={16} />
-              <YAxis domain={[lo, hi]} {...axis} />
+              <YAxis domain={[lo, hi]} ticks={ticks} {...axis} />
               <Tooltip
                 cursor={{ stroke: "var(--line)" }}
                 contentStyle={{

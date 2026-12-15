@@ -62,7 +62,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       ) : (
         <section className="card overflow-x-auto">
           <p className="mb-3 text-xs text-muted">Small numbers = change from the week before · intake: <span className="text-good">green</span> {fmt(p.kcal_floor)}–{fmt(p.kcal_target)}, <span className="text-warn">amber</span> under, <span className="text-bad">red</span> over</p>
-          <WeeklyTable weeks={weekly(p, stats)} today={t} kcalTarget={p.kcal_target} kcalFloor={p.kcal_floor} />
+          <WeeklyTable weeks={weekly(stats)} today={t} kcalTarget={p.kcal_target} kcalFloor={p.kcal_floor} />
         </section>
       )}
     </div>

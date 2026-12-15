@@ -1,9 +1,9 @@
-import type { DayStats, Profile } from "./types";
+import type { DayStats } from "./types";
 
 export type Week = ReturnType<typeof weekly>[number];
 
 /** Week-by-week averages and totals since the start date (week 1 starts on the start date), newest week first. */
-export function weekly(p: Profile, stats: DayStats[]) {
+export function weekly(stats: DayStats[]) {
   const weeks: {
     week: number; start: string; end: string; avgWeight: number | null; avgIntake: number | null;
     deficit: number; days: number; avgSteps: number | null; km: number; avgProtein: number | null;
