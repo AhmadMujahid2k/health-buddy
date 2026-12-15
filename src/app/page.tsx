@@ -3,7 +3,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { foodCounts, getEvents, getStats } from "@/lib/queries";
 import { activeMilestone, addDays, ageOn, bmi, bmiCategory, daysBetween, fmt, fmtKm, goalStatus, nextMilestone, today } from "@/lib/calc";
-import type { DayStats } from "@/lib/types";
 import { Charts } from "@/components/Charts";
 import { InsightsTicker } from "@/components/InsightsTicker";
 import { JourneyMap } from "@/components/JourneyMap";
@@ -23,7 +22,7 @@ import { FoodCounter } from "@/components/FoodCounter";
 import { weekly } from "@/lib/weekly";
 import { BodyProgress } from "@/components/BodyProgress";
 import { Bar, CalorieRing, KpiCard, PageHeader, Stat } from "@/components/ui";
-import { Activity, AlertTriangle, ArrowUpDown, CalendarHeart, Moon, CheckCircle2, Download, Flame, PiggyBank, Plus, Scale, TrendingDown } from "lucide-react";
+import { AlertTriangle, ArrowUpDown, CalendarDays, CalendarHeart, Moon, CheckCircle2, Download, Flame, PiggyBank, Plus, Scale, TrendingDown } from "lucide-react";
 
 export default function Home(props: PageProps<"/">) {
   return (
@@ -53,9 +52,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
   const kgLeft = m ? Math.max(0, current - m.weight) : null;
   const pace = daysLeft && kgLeft != null ? kgLeft / (daysLeft / 7) : null;
 
-  const recent = stats.filter((s) => s.logged && !s.partial).slice(-7);
   const weeks = weekly(p, stats);
-  const avg = (f: (s: DayStats) => number) => (recent.length ? recent.reduce((a, s) => a + f(s), 0) / recent.length : 0);
   const totalDeficit = todayS.cumDeficit;
 
   const goalTotal = m ? m.fromWeight - m.weight : 0;
@@ -158,10 +155,21 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
     ),
     kpis: show("kpis") && (
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard icon={Scale} label="Current weight" value={`${fmt(current, 2)} kg`} sub={`${lost >= 0 ? "−" : "+"}${fmt(Math.abs(lost), 2)} kg since start`} />
-        <KpiCard icon={Activity} label="BMI" value={fmt(b, 1)} sub={bmiCategory(b)} />
+        <KpiCard icon={Scale} label="Current weight" value={`${fmt(current, 2)} kg`} sub={`BMI ${fmt(b, 1)} · ${bmiCategory(b)}`} />
+        <KpiCard
+          icon={TrendingDown}
+          label="Weight lost"
+          value={`${lost >= 0 ? "−" : "+"}${fmt(Math.abs(lost), 2)} kg`}
+          sub={`started at ${fmt(p.start_weight, 1)} kg`}
+          tone={lost > 0 ? "good" : "bad"}
+        />
         <KpiCard icon={Flame} label="Est. fat lost" value={`${fmt(totalDeficit / 7700, 2)} kg`} sub={`${fmt(totalDeficit)} kcal total deficit`} tone={totalDeficit > 0 ? "good" : undefined} />
-        <KpiCard icon={TrendingDown} label="Avg deficit · 7 days" value={`${fmt(avg((s) => s.deficit))} kcal`} sub={`avg intake ${fmt(avg((s) => s.intake))} kcal`} />
+        <KpiCard
+          icon={CalendarDays}
+          label="Days in journey"
+          value={`Day ${todayS.dayNo}`}
+          sub={`since ${new Date(p.start_date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}
+        />
       </section>
     ),
     goal: (showToday || showMilestone) && (
