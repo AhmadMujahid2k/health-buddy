@@ -93,7 +93,13 @@ export function DayList({ profile: p, stats, limit }: { profile: Profile; stats:
                 </div>
                 <div className="text-right">
                   {s.logged && s.partial ? (
-                    <span className="text-xs text-muted">in progress</span>
+                    // today: the running deficit so far (the same number as the dashboard's "Deficit so far")
+                    <>
+                      <div className={`font-bold ${s.deficit < 0 ? "text-bad" : "text-muted"}`}>
+                        {s.deficit < 0 ? `+${fmt(-s.deficit)} surplus` : `${fmt(s.deficit)} kcal`}
+                      </div>
+                      <div className="text-xs text-muted">running deficit so far</div>
+                    </>
                   ) : s.logged ? (
                     <>
                       <div className={`font-bold ${s.deficit < 0 ? "text-bad" : ""}`}>
