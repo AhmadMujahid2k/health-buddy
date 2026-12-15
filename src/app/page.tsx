@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { foodCounts, getEvents, getStats } from "@/lib/queries";
-import { activeMilestone, addDays, ageOn, bmi, bmiCategory, daysBetween, fmt, goalStatus, nextMilestone, today } from "@/lib/calc";
+import { activeMilestone, addDays, ageOn, bmi, bmiCategory, daysBetween, fmt, goalStatus, today } from "@/lib/calc";
 import { Charts } from "@/components/Charts";
 import { InsightsTicker } from "@/components/InsightsTicker";
 import { JourneyMap } from "@/components/JourneyMap";
@@ -46,11 +46,22 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
 
   const planned = last?.goalPath ?? null;
   const m = activeMilestone(p, t);
-  const nextM = nextMilestone(p, t);
   const status = goalStatus(current, planned, m?.weight ?? null);
   const daysLeft = m ? Math.max(0, daysBetween(t, m.date)) : null;
   const kgLeft = m ? Math.max(0, current - m.weight) : null;
   const pace = daysLeft && kgLeft != null ? kgLeft / (daysLeft / 7) : null;
+  // when you'd reach the goal at your actual pace: a straight-line fit through the last 28 days of weigh-ins
+  // (a fit, not first-vs-last, so one salty morning doesn't swing it); only when you're losing and still above it
+  const eta = (() => {
+    if (!m || !kgLeft) return null;
+    const pts = weighIns.filter((s) => s.date > addDays(t, -28) && s.date <= t).map((s) => [daysBetween(t, s.date), s.weight!] as const);
+    if (pts.length < 5) return null;
+    const mx = pts.reduce((a, [x]) => a + x, 0) / pts.length;
+    const my = pts.reduce((a, [, y]) => a + y, 0) / pts.length;
+    const slope = pts.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0) / pts.reduce((a, [x]) => a + (x - mx) ** 2, 0);
+    if (!(slope < 0)) return null;
+    return { date: addDays(t, Math.ceil(kgLeft / -slope)), perWeek: -slope * 7 };
+  })();
 
   const weeks = weekly(stats);
   const totalDeficit = todayS.cumDeficit;
@@ -210,21 +221,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         {/* Milestone goal */}
         {showMilestone && m ? (
           <div className="card flex flex-col">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-bold">🎯 {m.label ?? "Milestone"}</h2>
-                <p className="text-xs text-muted">
-                  {fmt(m.weight, 1)} kg by {shortDate(m.date)}
-                  {nextM && <> · next: {fmt(nextM.weight, 1)} kg by {shortDate(nextM.date)}</>}
-                </p>
-              </div>
-              {status && (
-                <span className={`chip shrink-0 whitespace-nowrap ${good ? "bg-good-soft text-good" : "bg-warn-soft text-warn"}`}>
-                  {good ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-                  {status === "ON TRACK" ? "On track" : status.charAt(0) + status.slice(1).toLowerCase()}
-                </span>
-              )}
-            </div>
+            {/* the goal's name on one line; the status chip sits in the footer so the name has the full width */}
+            <h2 className="truncate font-bold" title={m.label ?? undefined}>🎯 {m.label ?? "Milestone"}</h2>
             <div className="mt-5">
               <div className="mb-1.5 flex justify-between text-xs text-muted">
                 <span>{fmt(m.fromWeight, 1)} kg</span>
@@ -236,6 +234,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
               </div>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3">
+              <Stat label="Start date" value={shortDate(m.fromDate)} />
+              <Stat label="End date" value={shortDate(m.date)} />
               <Stat label="Now" value={`${fmt(current, 2)} kg`} />
               <Stat label="Plan says" value={planned != null ? `${fmt(planned, 2)} kg` : "–"} />
               <Stat
@@ -245,10 +245,26 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
               />
               <Stat label="Days left" value={daysLeft != null ? String(daysLeft) : "–"} />
             </div>
-            <p className="mt-auto pt-4 text-xs text-muted">
-              {kgLeft != null && `${fmt(kgLeft, 2)} kg to go`}
-              {pace != null && ` · needs ${fmt(pace, 2)} kg/week`}
-            </p>
+            {/* footer: what's needed, then the estimate on the left and the status on the right of the same line */}
+            <div className="mt-auto space-y-1 pt-4 text-xs text-muted">
+              <p>
+                {kgLeft != null && `${fmt(kgLeft, 2)} kg to go`}
+                {pace != null && ` · needs ${fmt(pace, 2)} kg/week`}
+              </p>
+              <div className="flex items-center justify-between gap-2">
+                {eta ? (
+                  <p className="whitespace-nowrap" title={`At your last 4 weeks' pace: ${fmt(eta.perWeek, 2)} kg/week`}>
+                    At your pace: <span className="font-semibold text-foreground">~{shortDate(eta.date)}</span>
+                  </p>
+                ) : <span />}
+                {status && (
+                  <span className={`chip shrink-0 whitespace-nowrap ${good ? "bg-good-soft text-good" : "bg-warn-soft text-warn"}`}>
+                    {good ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
+                    {status === "ON TRACK" ? "On track" : status.charAt(0) + status.slice(1).toLowerCase()}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         ) : null}
       </section>
