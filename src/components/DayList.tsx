@@ -26,6 +26,17 @@ export function DayList({ profile: p, stats, limit }: { profile: Profile; stats:
     if (prev != null) change.set(s.date, s.weight - prev);
     prev = s.weight;
   }
+  // a day with no weigh-in but weigh-ins on both sides gets an estimate on the straight line between them;
+  // shown only here (greyed, "≈ … est."), never used in any calculation
+  const estimate = new Map<string, number>();
+  const weighed = stats.filter((s) => s.weight != null);
+  for (let i = 1; i < weighed.length; i++) {
+    const a = weighed[i - 1], b = weighed[i];
+    const from = stats.indexOf(a), to = stats.indexOf(b);
+    for (let j = from + 1; j < to; j++) {
+      estimate.set(stats[j].date, a.weight! + ((b.weight! - a.weight!) * (j - from)) / (to - from));
+    }
+  }
   const rows = [...stats].reverse().slice(0, limit);
   return (
     <>
@@ -38,7 +49,7 @@ export function DayList({ profile: p, stats, limit }: { profile: Profile; stats:
         const d = change.get(s.date);
         const fatG = Math.round((s.deficit / KCAL_PER_KG_FAT) * 1000);
         return (
-          <li key={s.date}>
+          <li key={s.date} className="relative z-10">
             <Link href={`/log?date=${s.date}`} className={`card block py-3.5 transition hover:border-brand ${COLS}`}>
               <div className="flex items-baseline justify-between md:block">
                 <div className="font-semibold">
@@ -61,6 +72,11 @@ export function DayList({ profile: p, stats, limit }: { profile: Profile; stats:
                             {d < 0 ? "▼" : "▲"} {fmt(Math.abs(d), 2)}
                           </span>
                         ))}
+                    </div>
+                  ) : estimate.has(s.date) ? (
+                    <div className="text-muted italic" title="No weigh-in this day: estimated from the weigh-ins either side">
+                      ≈ {fmt(estimate.get(s.date)!, 2)} kg
+                      <span className="ml-1.5 rounded bg-card-2 px-1.5 py-0.5 text-[10px] font-semibold not-italic tracking-wide uppercase">est.</span>
                     </div>
                   ) : (
                     <div className="text-muted">–</div>

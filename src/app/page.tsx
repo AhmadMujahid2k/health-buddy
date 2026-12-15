@@ -297,24 +297,30 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
       />
     ),
     recent: show("recent") && (
-      <section className="card">
+      // the card opens History; each day row (on top of that link) still opens that day in Log food
+      <section className="card relative transition hover:border-brand">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-bold">Recent days</h2>
-          <span className="text-xs text-muted">Tap a day to view or edit it</span>
+          <h2 className="font-bold">
+            <Link href="/history" className="after:absolute after:inset-0 after:rounded-[inherit] after:content-['']">Recent days</Link>
+          </h2>
+          <span className="text-xs text-muted">Tap a day to view or edit it · tap the card for History</span>
         </div>
         <DayList profile={p} stats={stats.filter((s) => s.date <= t)} limit={5} />
         <SeeAll href="/history">Full history</SeeAll>
       </section>
     ),
     weekly: show("weekly") && (
-      <section className="card overflow-x-auto">
+      // the whole card opens History → Weeks
+      <Link href="/history?view=weeks" className="card block overflow-x-auto transition hover:border-brand">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-bold">Weekly summary</h2>
           <span className="text-xs text-muted">Small numbers = change from the week before · intake: <span className="text-good">green</span> {fmt(p.kcal_floor)}–{fmt(p.kcal_target)}, <span className="text-warn">amber</span> under, <span className="text-bad">red</span> over</span>
         </div>
         <WeeklyTable weeks={weeks} today={t} limit={5} kcalTarget={p.kcal_target} kcalFloor={p.kcal_floor} />
-        <SeeAll href="/history?view=weeks">{weeks.length > 5 ? `All ${weeks.length} weeks` : "Weeks in History"}</SeeAll>
-      </section>
+        <div className="mt-3 flex justify-end">
+          <span className="text-sm font-semibold text-brand">{weeks.length > 5 ? `All ${weeks.length} weeks` : "Weeks in History"} →</span>
+        </div>
+      </Link>
     ),
   };
   const blocks = BLOCKS.map((b) => ({ key: b.key, node: cards[b.key] }));
@@ -350,7 +356,7 @@ function shortDate(iso: string) {
 /** "See all" link at the bottom of a dashboard card. */
 function SeeAll({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <div className="mt-3 flex justify-end">
+    <div className="relative z-10 mt-3 flex justify-end">
       <Link href={href} className="text-sm font-semibold text-brand hover:underline">
         {children} →
       </Link>

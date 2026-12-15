@@ -55,6 +55,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
             <span><span className="font-semibold text-warn">Amber</span> under the {fmt(p.kcal_floor)} kcal minimum</span>
             <span><span className="font-semibold">Grey</span> over target, still a deficit</span>
             <span><span className="font-semibold text-bad">Red</span> ate more than you burned</span>
+            <span><span className="font-semibold italic">≈ est.</span> weight estimated (no weigh-in that day)</span>
           </div>
           <DayList profile={p} stats={stats} />
         </>
