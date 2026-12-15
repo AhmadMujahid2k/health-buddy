@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Shell } from "@/components/Shell";
-import { GoalWidget } from "@/components/GoalWidget";
 import { SidebarNav, SidebarNavFallback } from "@/components/SidebarNav";
 import { themeBootScript } from "@/components/ThemeToggle";
 
@@ -33,11 +32,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           nav={
             <Suspense fallback={<SidebarNavFallback />}>
               <SidebarNav />
-            </Suspense>
-          }
-          widget={
-            <Suspense fallback={<div className="h-28 rounded-xl bg-sidebar-line/50" />}>
-              <GoalWidget />
             </Suspense>
           }
         >

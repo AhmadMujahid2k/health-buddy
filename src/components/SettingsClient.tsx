@@ -7,6 +7,7 @@ import { hiddenSections, SECTIONS } from "@/lib/sections";
 import { OPTIONAL_TABS } from "@/lib/tabs";
 import { failed } from "@/lib/http";
 import { PageHeader } from "./ui";
+import { PalettePicker } from "./ThemeToggle";
 
 const FIELDS: { key: keyof Profile; label: string; type?: string; step?: string }[] = [
   { key: "name", label: "Name", type: "text" },
@@ -157,6 +158,10 @@ export function SettingsClient({ profile, startBmr }: { profile: Profile; startB
             </div>
           ))}
         </div>
+      </section>
+      <section className="card">
+        <h2 className="mb-1 font-bold">Colours</h2>
+        <PalettePicker />
       </section>
       <section className="card">
         <h2 className="font-bold">Sidebar tabs</h2>

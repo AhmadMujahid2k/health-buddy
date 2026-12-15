@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
@@ -7,7 +8,13 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
         <h1 className="text-2xl font-extrabold tracking-tight md:text-[28px]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {/* the page's buttons, then the light/dark/auto switch (desktop; phones have it in the top bar) */}
+      <div className="flex items-center gap-2">
+        {actions}
+        <span className="hidden md:inline-flex">
+          <ThemeToggle compact />
+        </span>
+      </div>
     </header>
   );
 }

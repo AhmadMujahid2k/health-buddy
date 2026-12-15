@@ -337,7 +337,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
     <>
       <PageHeader
         title={`Hi ${p.name ?? "there"}`}
-        subtitle={`${new Date(t + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · Day ${todayS.dayNo} of your journey`}
+        subtitle={`${new Date(t + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`}
         actions={
           <>
             <Link href="/?arrange=1" className="btn btn-ghost" title="Change the order of the dashboard cards"><ArrowUpDown size={16} /> Rearrange</Link>
