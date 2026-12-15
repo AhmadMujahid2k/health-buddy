@@ -35,9 +35,9 @@ function LogoToggle() {
       title={collapsed ? "Open menu" : "Collapse menu"}
       aria-label={collapsed ? "Open menu" : "Collapse menu"}
       aria-expanded={!collapsed}
-      // full width like the menu items, so the mark sits centred above the icons when collapsed; the ring only shows
-      // for keyboard focus, not after a click
-      className="flex w-full items-center rounded-xl px-2 py-1 transition outline-none hover:bg-sidebar-line focus-visible:ring-2 focus-visible:ring-sidebar-accent md:[html[data-sidebar=collapsed]_&]:justify-center md:[html[data-sidebar=collapsed]_&]:px-0"
+      // fixed padding in both states, so the mark never moves: it lands centred in the collapsed rail. The ring only
+      // shows for keyboard focus, not after a click
+      className="flex w-full items-center overflow-hidden rounded-xl px-1 py-1 transition outline-none hover:bg-sidebar-line focus-visible:ring-2 focus-visible:ring-sidebar-accent"
     >
       <Logo collapsible />
     </button>
@@ -70,7 +70,7 @@ export function NavLinks({ hidden }: { hidden: string[] }) {
             key={href}
             href={href}
             title={label}
-            className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition md:[html[data-sidebar=collapsed]_&]:justify-center ${
+            className={`group flex items-center gap-3 overflow-hidden rounded-xl px-[11px] py-2.5 text-sm font-medium transition-colors ${
               active ? "bg-sidebar-active text-sidebar-strong shadow-sm" : "hover:bg-sidebar-line hover:text-sidebar-strong"
             }`}
           >
@@ -86,7 +86,7 @@ export function NavLinks({ hidden }: { hidden: string[] }) {
 /** `desktop`: the logo collapses/opens the sidebar; in the phone drawer it links home instead. */
 function Sidebar({ nav, desktop = false }: { nav: React.ReactNode; desktop?: boolean }) {
   return (
-    <div className={`flex h-full flex-col gap-6 bg-sidebar px-4 py-5 text-sidebar-text md:[html[data-sidebar=collapsed]_&]:px-2.5`}>
+    <div className="flex h-full flex-col gap-6 bg-sidebar px-4 py-5 text-sidebar-text">
       {desktop ? (
         <LogoToggle />
       ) : (
@@ -110,7 +110,7 @@ export function Shell({ children, nav }: { children: React.ReactNode; nav: React
   return (
     <div className="min-h-screen">
       {/* desktop sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-line transition-[width] duration-300 md:block [html[data-sidebar=collapsed]_&]:w-[72px]`}>
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-line overflow-hidden transition-[width] duration-300 ease-in-out md:block [html[data-sidebar=collapsed]_&]:w-[72px]`}>
         <Sidebar nav={nav} desktop />
       </aside>
 
@@ -141,7 +141,7 @@ export function Shell({ children, nav }: { children: React.ReactNode; nav: React
         </div>
       )}
 
-      <div className={`transition-[padding] duration-300 md:pl-64 md:[html[data-sidebar=collapsed]_&]:pl-[72px]`}>
+      <div className={`transition-[padding] duration-300 ease-in-out md:pl-64 md:[html[data-sidebar=collapsed]_&]:pl-[72px]`}>
         <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">{children}</main>
       </div>
     </div>

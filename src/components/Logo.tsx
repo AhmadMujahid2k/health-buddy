@@ -1,8 +1,12 @@
 // Neutral mark that sits on every palette: a heart with a pulse line on a rounded tile.
 // "light" = white tile (for dark backgrounds, like the sidebar); "dark" = ink tile (for light backgrounds).
 const INK = "#111827";
-/** Hidden while the desktop sidebar is collapsed (<html data-sidebar="collapsed">). */
-export const HIDE_COLLAPSED = "md:[html[data-sidebar=collapsed]_&]:hidden";
+/**
+ * Fades out while the desktop sidebar is collapsed (<html data-sidebar="collapsed">). It stays in the layout and the
+ * narrow sidebar clips it, so nothing jumps while the width animates.
+ */
+export const HIDE_COLLAPSED =
+  "whitespace-nowrap transition-opacity duration-200 md:[html[data-sidebar=collapsed]_&]:pointer-events-none md:[html[data-sidebar=collapsed]_&]:opacity-0";
 const HEART = "M32 50 C14 38 10 29 10 22.5 C10 16 15 11.5 21 11.5 C25.5 11.5 29.5 14 32 18 C34.5 14 38.5 11.5 43 11.5 C49 11.5 54 16 54 22.5 C54 29 50 38 32 50 Z";
 const PULSE = "M15 30 H24 L27.5 23 L32 37 L36 27 L38.5 30 H49";
 
