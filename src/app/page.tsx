@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { foodCounts, getEvents, getStats } from "@/lib/queries";
-import { activeMilestone, addDays, ageOn, bmi, bmiCategory, daysBetween, fmt, fmtKm, goalStatus, nextMilestone, today } from "@/lib/calc";
+import { activeMilestone, addDays, ageOn, bmi, bmiCategory, daysBetween, fmt, goalStatus, nextMilestone, today } from "@/lib/calc";
 import { Charts } from "@/components/Charts";
 import { InsightsTicker } from "@/components/InsightsTicker";
 import { JourneyMap } from "@/components/JourneyMap";
@@ -14,7 +14,7 @@ import { DashboardBlocks } from "@/components/DashboardBlocks";
 import { kindOf, planEvents } from "@/lib/events";
 import { realBurn } from "@/lib/tdee";
 import { fastDay, ramadanPhase, ramadanWeights } from "@/lib/ramadan";
-import { clock, hhmm } from "@/lib/prayer";
+import { clock } from "@/lib/prayer";
 import { RealBurnCard } from "@/components/RealBurnCard";
 import { DayList } from "@/components/DayList";
 import { WeeklyTable } from "@/components/WeeklyTable";
@@ -187,8 +187,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
                 baseBurn={todayS.baseBurn}
                 activeCounted={todayS.activeCounted}
                 intake={todayS.intake}
-                eatStart={fast ? hhmm(fast.iftar) : p.eat_start}
-                eatEnd={fast ? hhmm(fast.sehriEnds) : p.eat_end}
               />
             </div>
           )}
@@ -197,7 +195,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
             <div className="w-full flex-1 space-y-4">
               <Bar label="Calories eaten" value={todayS.intake} max={p.kcal_target} unit="kcal" overIsBad />
               <Bar label="Protein" value={todayS.protein} max={p.protein_target} unit="g" />
-              <Bar label="Steps" value={todayS.steps ?? 0} max={p.step_target} unit="" note={todayS.km != null ? fmtKm(todayS.km, todayS.kmEstimated) : undefined} />
+              {/* no steps bar: steps are logged at night, so it sat empty all day */}
             </div>
           </div>
           <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-card-2 p-3 text-center">

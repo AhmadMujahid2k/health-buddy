@@ -82,7 +82,7 @@ export function CalorieRing({ eaten, target }: { eaten: number; target: number }
   const over = eaten > target;
   const left = Math.round(target - eaten);
   return (
-    <div className="relative h-36 w-36 shrink-0">
+    <div className="relative h-40 w-40 shrink-0">
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
         <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="10" />
         <circle
@@ -92,10 +92,16 @@ export function CalorieRing({ eaten, target }: { eaten: number; target: number }
           opacity={pct > 0 ? 1 : 0}
         />
       </svg>
+      {/* left (or over) as the big number; what's eaten underneath, in the ring's colour so it reads as the arc */}
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div className={`text-2xl font-extrabold tracking-tight ${over ? "text-bad" : ""}`}>{Math.abs(left).toLocaleString()}</div>
+          <div className={`text-2xl leading-tight font-extrabold tracking-tight ${over ? "text-bad" : ""}`}>{Math.abs(left).toLocaleString()}</div>
           <div className="text-[11px] font-medium text-muted">{over ? "kcal over" : "kcal left"}</div>
+          <div className="mx-auto my-1.5 h-px w-12 bg-line" />
+          <div className="flex items-center justify-center gap-1 text-[11px] font-semibold tabular-nums">
+            <span className={`h-1.5 w-1.5 rounded-full ${over ? "bg-bad" : "bg-brand"}`} />
+            {Math.round(eaten).toLocaleString()} <span className="font-medium text-muted">eaten</span>
+          </div>
         </div>
       </div>
     </div>

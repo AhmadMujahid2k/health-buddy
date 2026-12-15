@@ -1,24 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Clock, Flame } from "lucide-react";
+import { Flame } from "lucide-react";
 
-const toMin = (hhmm: string | null) => {
-  if (!hhmm) return null;
-  const [h, m] = hhmm.split(":").map(Number);
-  return Number.isFinite(h) ? h * 60 + (m || 0) : null;
-};
-
-const dur = (min: number) => {
-  const total = Math.round(min);
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  return h ? `${h}h ${m}m` : `${m}m`;
-};
-
-/** Calories burned since midnight, ticking every second, plus where you are in your eating window. */
-export function LiveBurn({
-  baseBurn, activeCounted, intake, eatStart, eatEnd,
-}: { baseBurn: number; activeCounted: number; intake: number; eatStart: string | null; eatEnd: string | null }) {
+/** Calories burned since midnight, ticking every second, and the running balance against what's eaten. */
+export function LiveBurn({ baseBurn, activeCounted, intake }: { baseBurn: number; activeCounted: number; intake: number }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -31,19 +16,6 @@ export function LiveBurn({
   const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   const burned = (baseBurn * secs) / 86_400 + activeCounted;
   const running = burned - intake;
-
-  const minNow = secs / 60;
-  const start = toMin(eatStart);
-  const end = toMin(eatEnd);
-  let windowText: string | null = null;
-  if (start != null && end != null && start !== end) {
-    // minutes until a clock time, wrapping past midnight (so a 12:00–00:30 window works)
-    const until = (m: number) => (m - minNow + 1440) % 1440;
-    const open = start < end ? minNow >= start && minNow < end : minNow >= start || minNow < end;
-    windowText = open
-      ? `Eating window · closes in ${dur(until(end))}`
-      : `Fasting for ${dur((minNow - end + 1440) % 1440)} · eating window opens in ${dur(until(start))}`;
-  }
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card-2 px-4 py-3">
@@ -66,11 +38,6 @@ export function LiveBurn({
           {Math.abs(Math.round(running)).toLocaleString()} kcal
         </div>
       </div>
-      {windowText && (
-        <div className="flex w-full items-center gap-1.5 border-t border-line pt-2 text-xs text-muted">
-          <Clock size={13} /> {windowText}
-        </div>
-      )}
     </div>
   );
 }
