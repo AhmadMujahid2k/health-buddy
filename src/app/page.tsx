@@ -310,9 +310,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
       <section className="card overflow-x-auto">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-bold">Weekly summary</h2>
-          <span className="text-xs text-muted">Small numbers = change from the week before</span>
+          <span className="text-xs text-muted">Small numbers = change from the week before · intake: <span className="text-good">green</span> {fmt(p.kcal_floor)}–{fmt(p.kcal_target)}, <span className="text-warn">amber</span> under, <span className="text-bad">red</span> over</span>
         </div>
-        <WeeklyTable weeks={weeks} today={t} limit={5} />
+        <WeeklyTable weeks={weeks} today={t} limit={5} kcalTarget={p.kcal_target} kcalFloor={p.kcal_floor} />
         <SeeAll href="/history?view=weeks">{weeks.length > 5 ? `All ${weeks.length} weeks` : "Weeks in History"}</SeeAll>
       </section>
     ),

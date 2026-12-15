@@ -1,8 +1,20 @@
-import { fmt } from "@/lib/calc";
+import { addDays, fmt } from "@/lib/calc";
 import type { Week } from "@/lib/weekly";
 
+const short = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+/** Average intake against the calorie range: green inside it, amber under the minimum, red over the target. */
+function intakeTone(avg: number | null, floor: number, target: number) {
+  if (avg == null) return "";
+  if (avg < floor) return "text-warn";
+  if (avg > target) return "text-bad";
+  return "text-good";
+}
+
 /** Weekly averages and totals, newest first. `limit` shows only the latest weeks; changes still compare with the week before. */
-export function WeeklyTable({ weeks, today: t, limit }: { weeks: Week[]; today: string; limit?: number }) {
+export function WeeklyTable({ weeks, today: t, limit, kcalTarget, kcalFloor }: {
+  weeks: Week[]; today: string; limit?: number; kcalTarget: number; kcalFloor: number;
+}) {
   return (
     <table className="w-full min-w-[760px] text-sm">
       <thead className="text-left text-xs text-muted uppercase">
@@ -11,7 +23,6 @@ export function WeeklyTable({ weeks, today: t, limit }: { weeks: Week[]; today: 
           <th colSpan={4} className="border-b border-line">Daily average</th>
           <th className="w-4" rowSpan={2} />
           <th colSpan={3} className="border-b border-line">Week total</th>
-          <th rowSpan={2} className="align-bottom">On target</th>
         </tr>
         <tr className="[&>th]:pt-1.5 [&>th]:pb-2 [&>th]:font-semibold">
           <th>Weight</th><th>Intake</th><th>Protein</th><th>Steps</th>
@@ -25,12 +36,20 @@ export function WeeklyTable({ weeks, today: t, limit }: { weeks: Week[]; today: 
           // a week is finished once its last day is over (today still counts as in progress)
           const finished = w.days === 7 && w.end < t;
           const prevTotal = finished ? prev : undefined;
+          // the week today falls in gets a tinted row and a "This week" tag
+          const current = w.start <= t && t <= addDays(w.start, 6);
           return (
-            <tr key={w.week} className="border-t border-line align-top [&>td]:py-2.5">
+            <tr
+              key={w.week}
+              className={`border-t border-line align-top [&>td]:py-2.5 ${
+                current ? "bg-brand-soft [&>td:first-child]:border-l-4 [&>td:first-child]:border-brand [&>td:first-child]:pl-2" : ""
+              }`}
+            >
               <td className="font-semibold">
                 Week {w.week}
+                {current && <span className="chip ml-2 bg-brand text-on-brand">This week</span>}
                 <div className="text-xs font-normal text-muted">
-                  {new Date(w.start + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  {short(w.start)} – {short(addDays(w.start, 6))}
                   {!finished ? ` · day ${w.days} of 7` : ""}
                 </div>
               </td>
@@ -39,7 +58,9 @@ export function WeeklyTable({ weeks, today: t, limit }: { weeks: Week[]; today: 
                 <Delta now={w.avgWeight} before={prev?.avgWeight} digits={2} unit=" kg" better="down" />
               </td>
               <td>
-                {w.avgIntake != null ? `${fmt(w.avgIntake)} kcal` : "–"}
+                <span className={`font-semibold ${intakeTone(w.avgIntake, kcalFloor, kcalTarget)}`}>
+                  {w.avgIntake != null ? `${fmt(w.avgIntake)} kcal` : "–"}
+                </span>
                 <Delta now={w.avgIntake} before={prev?.avgIntake} unit=" kcal" />
               </td>
               <td>
@@ -63,7 +84,6 @@ export function WeeklyTable({ weeks, today: t, limit }: { weeks: Week[]; today: 
                 {w.km ? `${fmt(w.km, 1)} km` : "–"}
                 <Delta now={w.km || null} before={prevTotal?.km || null} digits={1} unit=" km" better="up" />
               </td>
-              <td>{w.onTarget}/{w.logged} days</td>
             </tr>
           );
         })}
