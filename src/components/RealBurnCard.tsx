@@ -3,11 +3,9 @@ import { fmt, KCAL_PER_KG_FAT } from "@/lib/calc";
 import type { RealBurn } from "@/lib/tdee";
 import { Stat } from "./ui";
 
-const short = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-
-/** Real burn (from intake + trend weight) next to the formula's guess, and what the difference means. */
+/** Real burn (from intake + trend weight) next to the formula's guess, what you ate, the real deficit, and what the gap means. */
 export function RealBurnCard({ data }: { data: RealBurn }) {
-  const { now, weeks, early } = data;
+  const { now, early } = data;
   const gap = now.burn - now.formula;
   const deficit = now.burn - now.avgIntake;
   const verdict =
@@ -24,7 +22,7 @@ export function RealBurnCard({ data }: { data: RealBurn }) {
         {early && <span className="chip bg-warn-soft text-warn">early estimate</span>}
       </div>
       <p className="mb-4 text-xs text-muted">
-        From what you ate and how your smoothed weight moved in the {now.days} days to {short(now.end)} · {now.loggedDays}/{now.days} days logged
+        From what you ate and how your weight trend moved in the last {now.days} days · {now.loggedDays}/{now.days} days logged
       </p>
       <div className="grid grid-cols-2 gap-3 rounded-xl bg-card-2 p-3 text-center sm:grid-cols-4">
         <Stat label="Real burn" value={`${fmt(now.burn)} kcal`} sub="per day" />
@@ -33,17 +31,6 @@ export function RealBurnCard({ data }: { data: RealBurn }) {
         <Stat label="Real deficit" value={`${fmt(deficit)} kcal`} sub={`≈ ${fmt((deficit * 7) / KCAL_PER_KG_FAT, 2)} kg/week`} tone={deficit > 0 ? "good" : "bad"} />
       </div>
       <p className={`mt-3 text-sm ${verdict.tone}`}>{verdict.text}</p>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-        <span>Smoothed weight {fmt(now.trendFrom, 2)} → <b className="text-foreground">{fmt(now.trendTo, 2)} kg</b></span>
-        {weeks.map((w) => (
-          <span key={w.end}>week to {short(w.end)}: <b className="text-foreground">{fmt(w.burn)}</b> (formula {fmt(w.formula)})</span>
-        ))}
-      </div>
-      {early && (
-        <p className="mt-2 text-xs text-muted">
-          Under 4 weeks of data this is still settling: early water loss and the smoothing lag pull it in opposite directions. It firms up every week.
-        </p>
-      )}
     </section>
   );
 }

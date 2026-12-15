@@ -371,9 +371,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
 
       <div className="space-y-5">
         <DashboardBlocks key={`${arranging}:${p.section_order}`} blocks={blocks} saved={p.section_order} arranging={arranging} />
-        <p className="text-center text-xs text-muted">
-          Burn = BMR (Mifflin-St Jeor) × {p.activity_factor} + watch kcal for steps above {fmt(p.base_steps ?? 3000)} · 7,700 kcal ≈ 1 kg of fat
-        </p>
       </div>
     </>
   );
