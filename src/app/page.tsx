@@ -210,10 +210,17 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
             </div>
           </div>
           <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-card-2 p-3 text-center">
-            <Stat label="Burned" value={fmt(todayS.totalBurn)} />
-            {/* the whole day's burn minus what's eaten so far (the live "Running balance" above uses the burn so far) */}
+            {/* calories still available against the daily target (negative = over) */}
+            <Stat
+              label={todayS.intake > p.kcal_target ? "Kcal over" : "Kcal left"}
+              value={fmt(Math.abs(p.kcal_target - todayS.intake))}
+              sub={`of ${fmt(p.kcal_target)} target`}
+              tone={todayS.intake > p.kcal_target ? "bad" : undefined}
+            />
+            {/* BMR × activity factor for the whole day; walking (watch kcal) is added on top at night */}
+            <Stat label="Base Burn" value={fmt(todayS.baseBurn)} sub="before walking is added" />
+            {/* the whole day's burn minus what's eaten so far (the live "Deficit right now" above uses the burn so far) */}
             <Stat label="Day's deficit" value={todayS.logged ? fmt(todayS.deficit) : "–"} sub="if you eat nothing more" tone={todayS.deficit > 0 ? "good" : undefined} />
-            <Stat label="Watch kcal counted" value={fmt(todayS.activeCounted)} sub={todayS.activeKcal ? `of ${fmt(todayS.activeKcal)} on watch` : undefined} />
           </div>
         </div>
         )}

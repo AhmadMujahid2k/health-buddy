@@ -36,15 +36,10 @@ export function WeeklyTable({ weeks, today: t, limit, kcalTarget, kcalFloor }: {
           // a week is finished once its last day is over (today still counts as in progress)
           const finished = w.days === 7 && w.end < t;
           const prevTotal = finished ? prev : undefined;
-          // the week today falls in gets a tinted row and a "This week" tag
+          // the week today falls in gets a "This week" tag
           const current = w.start <= t && t <= addDays(w.start, 6);
           return (
-            <tr
-              key={w.week}
-              className={`border-t border-line align-top [&>td]:py-2.5 ${
-                current ? "bg-brand-soft [&>td:first-child]:border-l-4 [&>td:first-child]:border-brand [&>td:first-child]:pl-2" : ""
-              }`}
-            >
+            <tr key={w.week} className="border-t border-line align-top [&>td]:py-2.5">
               <td className="font-semibold">
                 Week {w.week}
                 {current && <span className="chip ml-2 bg-brand text-on-brand">This week</span>}
