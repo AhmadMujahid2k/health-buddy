@@ -21,7 +21,8 @@ import { WeeklyTable } from "@/components/WeeklyTable";
 import { FoodCounter } from "@/components/FoodCounter";
 import { weekly } from "@/lib/weekly";
 import { BodyProgress } from "@/components/BodyProgress";
-import { Bar, CalorieRing, KpiCard, PageHeader, Stat } from "@/components/ui";
+import { KpiCard, PageHeader, Ring, Stat } from "@/components/ui";
+import { StepsRing } from "@/components/StepsRing";
 import { AlertTriangle, ArrowUpDown, CalendarDays, CalendarHeart, Moon, CheckCircle2, Download, Flame, PiggyBank, Plus, Scale, TrendingDown } from "lucide-react";
 
 export default function Home(props: PageProps<"/">) {
@@ -201,13 +202,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
               />
             </div>
           )}
-          <div className="flex flex-col items-center gap-6 sm:flex-row">
-            <CalorieRing eaten={todayS.intake} target={p.kcal_target} />
-            <div className="w-full flex-1 space-y-4">
-              <Bar label="Calories eaten" value={todayS.intake} max={p.kcal_target} unit="kcal" overIsBad />
-              <Bar label="Protein" value={todayS.protein} max={p.protein_target} unit="g" />
-              {/* no steps bar: steps are logged at night, so it sat empty all day */}
-            </div>
+          {/* three rings: calories (red past the target), protein (green once hit), and steps (an estimate by the clock
+              until the real count is logged at night) */}
+          <div className="grid grid-cols-3 place-items-center gap-2">
+            <Ring value={todayS.intake} max={p.kcal_target} unit="kcal eaten" label="Calories" overIsBad />
+            <Ring value={todayS.protein} max={p.protein_target} unit="g protein" label="Protein" color="var(--chart-2)" />
+            <StepsRing steps={todayS.date === t ? todayS.steps : null} target={p.step_target} />
           </div>
           <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-card-2 p-3 text-center">
             {/* calories still available against the daily target (negative = over) */}

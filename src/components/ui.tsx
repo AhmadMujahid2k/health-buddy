@@ -75,28 +75,55 @@ export function Bar({
 }
 
 /** Donut showing calories eaten vs target, remaining in the middle. */
-export function CalorieRing({ eaten, target }: { eaten: number; target: number }) {
+/** A dashed arc of `len` along a circle of circumference `c`: 6-unit dashes with 4-unit gaps, then the rest empty. */
+function dashes(len: number, c: number) {
+  const parts: number[] = [];
+  let used = 0;
+  while (used + 6 <= len) { parts.push(6, 4); used += 10; }
+  if (len - used > 0) parts.push(len - used, 0);
+  parts.push(0, c);
+  return parts.join(" ");
+}
+
+/**
+ * A progress ring with a number in the middle. `overIsBad`: past the max the ring and number turn red (calories);
+ * otherwise reaching the max is a win and the ring turns green (protein).
+ */
+export function Ring({
+  value, max, unit, label, color = "var(--brand)", overIsBad = false, estimated = false,
+}: {
+  value: number; max: number; unit: string; label: string; color?: string; overIsBad?: boolean;
+  /** an estimate, not a logged number: faded dashed arc and a "~" in front */
+  estimated?: boolean;
+}) {
   const r = 52;
   const c = 2 * Math.PI * r;
-  const pct = target > 0 ? Math.min(1, eaten / target) : 0;
-  const over = eaten > target;
+  const pct = max > 0 ? Math.min(1, value / max) : 0;
+  const over = value > max;
+  const stroke = over && overIsBad ? "var(--bad)" : !overIsBad && value >= max ? "var(--good)" : color;
   return (
-    <div className="relative h-36 w-36 shrink-0">
-      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="10" />
-        <circle
-          cx="60" cy="60" r={r} fill="none" strokeWidth="10" strokeLinecap="round"
-          stroke={over ? "var(--bad)" : "var(--brand)"}
-          strokeDasharray={`${c * pct} ${c}`}
-          opacity={pct > 0 ? 1 : 0}
-        />
-      </svg>
-      {/* what's eaten; "Kcal left" sits in the stat row below. Red once over the target. */}
-      <div className="absolute inset-0 grid place-items-center text-center">
-        <div>
-          <div className={`text-2xl font-extrabold tracking-tight ${over ? "text-bad" : ""}`}>{Math.round(eaten).toLocaleString()}</div>
-          <div className="text-[11px] font-medium text-muted">kcal eaten</div>
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="relative h-36 w-36 shrink-0">
+        <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+          <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="10" />
+          <circle
+            cx="60" cy="60" r={r} fill="none" strokeWidth="10" strokeLinecap={estimated ? "butt" : "round"}
+            stroke={stroke}
+            strokeDasharray={estimated ? dashes(c * pct, c) : `${c * pct} ${c}`}
+            opacity={pct > 0 ? (estimated ? 0.55 : 1) : 0}
+          />
+        </svg>
+        <div className="absolute inset-0 grid place-items-center text-center">
+          <div>
+            <div className={`text-2xl font-extrabold tracking-tight ${over && overIsBad ? "text-bad" : ""}`}>
+              {estimated ? "~" : ""}{Math.round(value).toLocaleString()}
+            </div>
+            <div className="text-[11px] font-medium text-muted">{unit}</div>
+          </div>
         </div>
+      </div>
+      <div className="text-xs text-muted">
+        {label} · of {Math.round(max).toLocaleString()}
       </div>
     </div>
   );
