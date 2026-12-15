@@ -71,7 +71,8 @@ export function foodTotalsByDate(): Map<string, { kcal: number; protein: number 
   return new Map(rows.map((r) => [r.date, { kcal: r.kcal, protein: r.protein }]));
 }
 
-export type FoodCount = { name: string; times: number; kcal: number };
+/** `qty` = how much was eaten in total (2 eggs a day for 47 days = 94), in the food's usual `unit`; `times` = entries. */
+export type FoodCount = { name: string; qty: number; unit: string; times: number; kcal: number };
 
 /**
  * How often each food was eaten between two dates (inclusive), most eaten first. A food from the library counts
@@ -79,14 +80,29 @@ export type FoodCount = { name: string; times: number; kcal: number };
  * ("Breakfast (imported)") are left out, since they aren't real foods.
  */
 export function foodCounts(from: string, to: string): FoodCount[] {
-  return db()
+  const rows = db()
     .prepare(
-      `SELECT COALESCE(f.name, i.name) name, COUNT(*) times, ROUND(SUM(i.kcal)) kcal
+      `SELECT COALESCE(f.name, i.name) name, i.unit unit, SUM(i.qty) qty, COUNT(*) times, SUM(i.kcal) kcal
        FROM entry_items i JOIN entries e ON e.id = i.entry_id LEFT JOIN foods f ON f.id = i.food_id
        WHERE e.date BETWEEN ? AND ? AND i.name NOT LIKE '%(imported)'
-       GROUP BY COALESCE(f.name, i.name) ORDER BY times DESC, kcal DESC, name`,
+       GROUP BY COALESCE(f.name, i.name), i.unit`,
     )
-    .all(from, to) as FoodCount[];
+    .all(from, to) as { name: string; unit: string; qty: number; times: number; kcal: number }[];
+  // weights and volumes (20 g of peanuts) aren't a count of things eaten, so those count one per serving
+  for (const r of rows) {
+    if (/^(g|gm|gram|grams|kg|ml|l)$/i.test(r.unit.trim())) { r.qty = r.times; r.unit = "serving"; }
+  }
+  // one row per food; its unit is the one it was logged in most often
+  const byName = new Map<string, FoodCount & { unitTimes: number }>();
+  for (const r of rows) {
+    const f = byName.get(r.name);
+    if (!f) { byName.set(r.name, { ...r, unitTimes: r.times }); continue; }
+    if (r.times > f.unitTimes) { f.unit = r.unit; f.unitTimes = r.times; }
+    f.qty += r.qty; f.times += r.times; f.kcal += r.kcal;
+  }
+  return [...byName.values()]
+    .map(({ unitTimes: _, ...f }) => ({ ...f, qty: Math.round(f.qty * 10) / 10, kcal: Math.round(f.kcal) }))
+    .sort((a, b) => b.qty - a.qty || b.kcal - a.kcal || a.name.localeCompare(b.name));
 }
 
 export function getStats(until = today()) {

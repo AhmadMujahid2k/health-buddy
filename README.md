@@ -40,7 +40,7 @@ runs on your own machine, and keeps your data in a single SQLite file you own.
 - **Goals page.** Tap the weight chart to open it: one chart per goal (start → goal 1, goal 1 → goal 2, …) with that
   stretch's plan line in the goal's colour, your weigh-ins along it, and its status (reached, in progress, upcoming).
 - **Food counter.** Your most-eaten foods as a bar chart (top 10 by default, or 5 to 30), most eaten on the left, for your whole journey, this
-  month or this week, ranked by times eaten or by calories. Switch it off in Settings → Dashboard sections.
+  month or this week, ranked by how much you ate (2 eggs a day count as 2) or by calories. Switch it off in Settings → Dashboard sections.
 - **Walking journey.** Your total distance drawn as a dot travelling along a route with stops, animated on load.
   Routes run one after another (Lahore → Islamabad, then Islamabad → Khunjerab Pass on the Karakoram Highway by
   default, editable in `src/lib/insights.ts`). Finishing one shows a celebration banner for a day and adds it to

@@ -9,7 +9,7 @@ const RANGES = [
   { key: "week", label: "This week" },
 ] as const;
 const METRICS = [
-  { key: "times", label: "Times" },
+  { key: "qty", label: "Amount" },
   { key: "kcal", label: "kcal" },
 ] as const;
 
@@ -24,6 +24,12 @@ const axis = { stroke: "var(--muted)", fontSize: 11, tickLine: false, axisLine: 
 function short(name: string) {
   const s = name.replace(/\s*\(.*\)\s*/g, " ").trim();
   return s.length > 16 ? `${s.slice(0, 15)}…` : s;
+}
+
+/** "94 pieces", "1 cup", "9.2 × 200 g" (a portion size stays as it is), "4.5 cup cooked". */
+function amount(qty: number, unit: string) {
+  if (/^\d/.test(unit)) return `${qty} × ${unit}`;
+  return `${qty} ${qty === 1 || unit.includes(" ") ? unit : `${unit}s`}`;
 }
 
 function Toggle<K extends string>({ options, value, onChange, label }: {
@@ -51,10 +57,10 @@ function Toggle<K extends string>({ options, value, onChange, label }: {
 /** Dashboard card: the foods eaten most, biggest on the left, for the whole journey, this month or this week. */
 export function FoodCounter({ data }: { data: Record<RangeKey, FoodCount[]> }) {
   const [range, setRange] = useState<RangeKey>("all");
-  const [metric, setMetric] = useState<MetricKey>("times");
+  const [metric, setMetric] = useState<MetricKey>("qty");
   const [top, setTop] = useState<number>(10);
   const all = data[range];
-  const rows = [...all].sort((a, b) => b[metric] - a[metric] || b.times - a.times).slice(0, top)
+  const rows = [...all].sort((a, b) => b[metric] - a[metric] || b.qty - a.qty).slice(0, top)
     .map((f) => ({ ...f, label: short(f.name) }));
   const totalTimes = all.reduce((a, f) => a + f.times, 0);
 
@@ -104,7 +110,7 @@ export function FoodCounter({ data }: { data: Record<RangeKey, FoodCount[]> }) {
             }}
             labelFormatter={(_l, p) => p?.[0]?.payload.name ?? ""}
             formatter={(_v, _n, item) => [
-              `${item.payload.times}× · ${Number(item.payload.kcal).toLocaleString()} kcal`,
+              `${amount(item.payload.qty, item.payload.unit)} · ${item.payload.times}× logged · ${Number(item.payload.kcal).toLocaleString()} kcal`,
               "Eaten",
             ]}
           />
