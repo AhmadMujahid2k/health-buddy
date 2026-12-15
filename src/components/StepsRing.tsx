@@ -18,9 +18,9 @@ export function StepsRing({ steps, target }: { steps: number | null; target: num
     return () => clearInterval(id);
   }, []);
 
-  if (steps != null) return <Ring value={steps} max={target} unit="steps" label="Steps" color="var(--chart-1)" />;
-  if (!now) return <Ring value={0} max={target} unit="steps (est.)" label="Steps" color="var(--chart-1)" estimated />;
+  if (steps != null) return <Ring value={steps} max={target} unit="steps" label="Steps" />;
+  if (!now) return <Ring value={0} max={target} unit="steps (est.)" label="Steps" estimated />;
   const hours = now.getHours() + now.getMinutes() / 60;
   const frac = Math.min(1, Math.max(0, (hours - DAY_START) / (DAY_END - DAY_START)));
-  return <Ring value={target * frac} max={target} unit="steps (est.)" label="Steps" color="var(--chart-1)" estimated />;
+  return <Ring value={target * frac} max={target} unit="steps (est.)" label="Steps" estimated />;
 }

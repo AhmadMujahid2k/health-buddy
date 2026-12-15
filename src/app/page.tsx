@@ -189,10 +189,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         {/* Today */}
         {showToday && (
         <div className={`card ${showMilestone ? "lg:col-span-2" : ""}`}>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-bold">Today</h2>
-            <span className="text-xs text-muted">Target {fmt(p.kcal_target)} kcal · {p.protein_target} g protein</span>
-          </div>
+          <h2 className="mb-4 font-bold">Today</h2>
           {todayS.date === t && (
             <div className="mb-5">
               <LiveBurn
@@ -206,7 +203,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
               until the real count is logged at night) */}
           <div className="grid grid-cols-3 place-items-center gap-2">
             <Ring value={todayS.intake} max={p.kcal_target} unit="kcal eaten" label="Calories" overIsBad />
-            <Ring value={todayS.protein} max={p.protein_target} unit="g protein" label="Protein" color="var(--chart-2)" />
+            <Ring value={todayS.protein} max={p.protein_target} unit="g protein" label="Protein" />
             <StepsRing steps={todayS.date === t ? todayS.steps : null} target={p.step_target} />
           </div>
           <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-card-2 p-3 text-center">

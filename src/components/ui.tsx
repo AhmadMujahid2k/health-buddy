@@ -75,12 +75,10 @@ export function Bar({
 }
 
 /** Donut showing calories eaten vs target, remaining in the middle. */
-/** A dashed arc of `len` along a circle of circumference `c`: 6-unit dashes with 4-unit gaps, then the rest empty. */
-function dashes(len: number, c: number) {
+/** A dotted arc of `len` along a circle of circumference `c`: round dots every 8 units, then the rest empty. */
+function dots(len: number, c: number) {
   const parts: number[] = [];
-  let used = 0;
-  while (used + 6 <= len) { parts.push(6, 4); used += 10; }
-  if (len - used > 0) parts.push(len - used, 0);
+  for (let used = 0; used <= len; used += 8) parts.push(0.01, 7.99);
   parts.push(0, c);
   return parts.join(" ");
 }
@@ -93,7 +91,7 @@ export function Ring({
   value, max, unit, label, color = "var(--brand)", overIsBad = false, estimated = false,
 }: {
   value: number; max: number; unit: string; label: string; color?: string; overIsBad?: boolean;
-  /** an estimate, not a logged number: faded dashed arc and a "~" in front */
+  /** an estimate, not a logged number: a lighter dotted arc and a "~" in front */
   estimated?: boolean;
 }) {
   const r = 52;
@@ -107,10 +105,10 @@ export function Ring({
         <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
           <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="10" />
           <circle
-            cx="60" cy="60" r={r} fill="none" strokeWidth="10" strokeLinecap={estimated ? "butt" : "round"}
+            cx="60" cy="60" r={r} fill="none" strokeWidth={estimated ? 6 : 10} strokeLinecap="round"
             stroke={stroke}
-            strokeDasharray={estimated ? dashes(c * pct, c) : `${c * pct} ${c}`}
-            opacity={pct > 0 ? (estimated ? 0.55 : 1) : 0}
+            strokeDasharray={estimated ? dots(c * pct, c) : `${c * pct} ${c}`}
+            opacity={pct > 0 ? 1 : 0}
           />
         </svg>
         <div className="absolute inset-0 grid place-items-center text-center">
