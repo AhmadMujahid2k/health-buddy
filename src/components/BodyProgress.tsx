@@ -121,12 +121,7 @@ export function BodyProgress({
 
   return (
     <section className="card">
-      <div className="mb-4">
-        <h2 className="font-bold">Body progress</h2>
-        <p className="text-xs text-muted">
-          Where you started, where you are and where you&apos;re heading, drawn from your weight. An illustration, not a photo.
-        </p>
-      </div>
+      <h2 className="mb-4 font-bold">Body progress</h2>
       <div className="grid items-center gap-6 md:grid-cols-[minmax(0,22rem)_1fr]">
         <svg
           viewBox="0 -8 420 356"
@@ -208,10 +203,6 @@ export function BodyProgress({
               {fmt(start.fat, 0)}% <span className="text-muted">→</span> {fmt(now.fat, 0)}%
               <span className="ml-2 text-sm font-medium text-muted">goal ~{fmt(goal.fat, 0)}%</span>
             </div>
-            <p className="mt-1 text-[11px] text-muted">
-              From BMI and age only (Deurenberg formula), so it can be several points off and often reads low for South
-              Asians. Watch the trend, not the exact number.
-            </p>
           </div>
         </div>
       </div>

@@ -120,7 +120,8 @@ export function FoodCounter({ data }: { data: Record<RangeKey, FoodCount[]> }) {
               position="top"
               fontSize={11}
               fill="var(--muted)"
-              formatter={(v) => (metric === "kcal" ? `${(Number(v) / 1000).toFixed(1)}k` : String(v))}
+              // bar labels are rounded (90 cups); the tooltip keeps the exact amount (90.2)
+              formatter={(v) => (metric === "kcal" ? `${(Number(v) / 1000).toFixed(1)}k` : String(Math.round(Number(v))))}
             />
           </Bar>
         </BarChart>
