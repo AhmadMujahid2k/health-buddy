@@ -313,13 +313,13 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
     chart_calories: show("chart_calories") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_calories" />,
     chart_protein: show("chart_protein") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_protein" />,
     chart_steps: show("chart_steps") && <Charts {...chartProps} days={chartDays.slice(-14)} only="chart_steps" />,
-    // "This week" is the journey week, the same weeks as the Weekly summary (week 1 starts on the start date)
+    // "This week" is the same week as in the Weekly summary (Monday to Sunday; week 1 starts on the start date)
     foods: show("foods") && (
       <FoodCounter
         data={{
           all: foodCounts(p.start_date, t),
           month: foodCounts(t.slice(0, 8) + "01", t),
-          week: foodCounts(addDays(p.start_date, Math.floor((todayS.dayNo - 1) / 7) * 7), t),
+          week: foodCounts(weeks[0].start, t),
         }}
       />
     ),

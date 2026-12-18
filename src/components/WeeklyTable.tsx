@@ -32,20 +32,21 @@ export function WeeklyTable({ weeks, today: t, limit, kcalTarget, kcalFloor }: {
       <tbody>
         {weeks.slice(0, limit).map((w, i) => {
           const prev = weeks[i + 1];
-          // totals of an unfinished week aren't comparable with a full one
+          const lastDay = addDays(w.start, w.length - 1);
           // a week is finished once its last day is over (today still counts as in progress)
-          const finished = w.days === 7 && w.end < t;
-          const prevTotal = finished ? prev : undefined;
+          const finished = lastDay < t;
+          // totals are only comparable between weeks of the same length (not an unfinished one, or a short week 1)
+          const prevTotal = finished && prev?.length === w.length ? prev : undefined;
           // the week today falls in gets a "This week" tag
-          const current = w.start <= t && t <= addDays(w.start, 6);
+          const current = w.start <= t && t <= lastDay;
           return (
             <tr key={w.week} className="border-t border-line align-top [&>td]:py-2.5">
               <td className="font-semibold">
                 Week {w.week}
                 {current && <span className="chip ml-2 bg-brand text-on-brand">This week</span>}
                 <div className="text-xs font-normal text-muted">
-                  {short(w.start)} – {short(addDays(w.start, 6))}
-                  {!finished ? ` · day ${w.days} of 7` : ""}
+                  {short(w.start)} – {short(lastDay)}
+                  {!finished ? ` · day ${w.days} of ${w.length}` : ""}
                 </div>
               </td>
               <td>

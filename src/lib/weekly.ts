@@ -1,17 +1,26 @@
+import { addDays, daysBetween } from "./calc";
 import type { DayStats } from "./types";
 
 export type Week = ReturnType<typeof weekly>[number];
 
-/** Week-by-week averages and totals since the start date (week 1 starts on the start date), newest week first. */
+/** The Monday of the week `date` falls in. */
+export const mondayOf = (date: string) => addDays(date, -((new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7));
+
+/**
+ * Week-by-week averages and totals, newest week first. Weeks run Monday to Sunday; week 1 starts on the
+ * start date, so it's shorter when the journey began mid-week.
+ */
 export function weekly(stats: DayStats[]) {
   const weeks: {
-    week: number; start: string; end: string; avgWeight: number | null; avgIntake: number | null;
+    week: number; start: string; end: string; length: number; avgWeight: number | null; avgIntake: number | null;
     deficit: number; days: number; avgSteps: number | null; km: number; avgProtein: number | null;
   }[] = [];
+  // days of the first calendar week that came before the start date (0 = Monday start)
+  const missed = stats.length ? daysBetween(mondayOf(stats[0].date), stats[0].date) : 0;
   for (const s of stats) {
-    const w = Math.floor((s.dayNo - 1) / 7);
+    const w = Math.floor((s.dayNo - 1 + missed) / 7);
     (weeks[w] ??= {
-      week: w + 1, start: s.date, end: s.date, avgWeight: null, avgIntake: null, deficit: 0, days: 0,
+      week: w + 1, start: s.date, end: s.date, length: w === 0 ? 7 - missed : 7, avgWeight: null, avgIntake: null, deficit: 0, days: 0,
       avgSteps: null, km: 0, avgProtein: null,
     }).end = s.date;
   }
